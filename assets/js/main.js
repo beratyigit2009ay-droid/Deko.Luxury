@@ -21,6 +21,10 @@ var KONTAKT = {
   whatsappText: 'Hallo DEKO.LUXURY, wir interessieren uns für eine Dekoration.'
 };
 
+/* Weihnachts-Deko (Lichterkette, Schnee, Christbaumkugeln, Grüße):
+   'auto' = nur im Dezember, 'an' = immer, 'aus' = nie. */
+var WEIHNACHTEN = 'auto';
+
 (function () {
   'use strict';
 
@@ -857,6 +861,78 @@ var KONTAKT = {
       reelsIO.observe(reelsBox);
     } else {
       loadReels();
+    }
+  }
+
+  /* ---------- Weihnachten: Lichterkette, Schnee und Kugeln (siehe WEIHNACHTEN ganz oben) ---------- */
+  var xmasOn = WEIHNACHTEN === 'an' || (WEIHNACHTEN === 'auto' && new Date().getMonth() === 11);
+  if (xmasOn) {
+    root.classList.add('xmas');
+    var BULBS = ['warm', 'gold', 'warm', 'red', 'warm', 'gold', 'warm', 'green'];
+    var garland = function (host, mod) {
+      if (!host) return;
+      var g = doc.createElement('div');
+      g.className = 'xmas-garland' + (mod ? ' xmas-garland--' + mod : '');
+      g.setAttribute('aria-hidden', 'true');
+      host.appendChild(g);
+      var build = function () {
+        var w = host.clientWidth || window.innerWidth;
+        var step = w < 700 ? 56 : 80;
+        g.style.setProperty('--step', step + 'px');
+        g.textContent = '';
+        for (var i = 0, n = Math.ceil(w / step); i < n; i++) {
+          var b = doc.createElement('span');
+          b.className = 'xmas-bulb xmas-bulb--' + BULBS[i % BULBS.length];
+          b.style.left = (i * step + step / 2) + 'px';
+          b.style.setProperty('--t', (2.2 + Math.random() * 2.6).toFixed(2) + 's');
+          b.style.setProperty('--dl', (-Math.random() * 4).toFixed(2) + 's');
+          g.appendChild(b);
+        }
+      };
+      build();
+      var timer = null;
+      window.addEventListener('resize', function () { window.clearTimeout(timer); timer = window.setTimeout(build, 200); });
+    };
+    garland($('[data-header]'));
+
+    // Leiser Schneefall (nur auf dunklen Flächen sichtbar), pausiert im Hintergrund-Tab
+    if (!reduceMotion.matches && 'requestAnimationFrame' in window) {
+      var cv = doc.createElement('canvas');
+      cv.className = 'xmas-snow';
+      cv.setAttribute('aria-hidden', 'true');
+      doc.body.appendChild(cv);
+      var cx = cv.getContext('2d');
+      var flakes = [];
+      var W = 0, H = 0, snowRaf = null;
+      var sizeSnow = function () {
+        var r = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth; H = window.innerHeight;
+        cv.width = Math.round(W * r); cv.height = Math.round(H * r);
+        cx.setTransform(r, 0, 0, r, 0, 0);
+      };
+      sizeSnow();
+      window.addEventListener('resize', sizeSnow);
+      for (var k = 0, nf = W < 700 ? 26 : 54; k < nf; k++) {
+        flakes.push({ x: Math.random() * W, y: Math.random() * H, r: 0.7 + Math.random() * 2, v: 0.25 + Math.random() * 0.6, p: Math.random() * 6.28, a: 0.35 + Math.random() * 0.5 });
+      }
+      var snowTick = function () {
+        cx.clearRect(0, 0, W, H);
+        cx.fillStyle = '#fff';
+        for (var i = 0; i < flakes.length; i++) {
+          var f = flakes[i];
+          f.y += f.v; f.p += 0.012;
+          if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; }
+          cx.globalAlpha = f.a;
+          cx.beginPath();
+          cx.arc(f.x + Math.sin(f.p) * 12, f.y, f.r, 0, 6.283);
+          cx.fill();
+        }
+        snowRaf = window.requestAnimationFrame(snowTick);
+      };
+      var snowStart = function () { if (!snowRaf) snowRaf = window.requestAnimationFrame(snowTick); };
+      var snowStop = function () { if (snowRaf) window.cancelAnimationFrame(snowRaf); snowRaf = null; };
+      doc.addEventListener('visibilitychange', function () { if (doc.hidden) snowStop(); else snowStart(); });
+      snowStart();
     }
   }
 

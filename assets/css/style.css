@@ -1675,3 +1675,74 @@ address { font-style: normal; }
   .reel { animation: none; transition: none; }
   .reel:hover { transform: none; }
 }
+
+/* ==========================================================================
+   Weihnachten – nur wenn <html> die Klasse .xmas hat (im Dezember, siehe main.js)
+   ========================================================================== */
+html:not(.xmas) .xmas-only { display: none !important; }
+
+/* Lichterkette: Draht als Girlande, Birnen mit warmem Leuchten */
+.xmas-garland {
+  position: absolute; left: 0; right: 0; bottom: -15px; z-index: 1; height: 24px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 16' preserveAspectRatio='none'%3E%3Cpath d='M0 1.5Q40 20 80 1.5' fill='none' stroke='%232b2219' stroke-width='1.5'/%3E%3Cpath d='M0 1.5Q40 20 80 1.5' fill='none' stroke='%23c9a463' stroke-opacity='.45' stroke-width='.6'/%3E%3C/svg%3E") repeat-x 0 0 / var(--step, 80px) 16px;
+}
+.xmas-bulb {
+  --bc: #ffe7a8; --bd: #c9932f; --bg: rgba(255, 214, 130, 0.6);
+  position: absolute; top: 8px; width: 7px; height: 10px; margin-left: -3.5px;
+  border-radius: 45% 45% 50% 50% / 40% 40% 60% 60%;
+  background: radial-gradient(circle at 42% 35%, #fff 0, var(--bc) 45%, var(--bd) 100%);
+  animation: xmas-bulb var(--t, 3s) ease-in-out var(--dl, 0s) infinite alternate;
+}
+.xmas-bulb::before { content: ""; position: absolute; left: 1.5px; right: 1.5px; top: -3px; height: 4px; border-radius: 1px; background: #3b3024; }
+.xmas-bulb::after {
+  content: ""; position: absolute; left: 50%; top: 60%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%;
+  background: radial-gradient(circle, var(--bg) 0, rgba(0, 0, 0, 0) 65%);
+  animation: xmas-glow var(--t, 3s) ease-in-out var(--dl, 0s) infinite alternate;
+}
+.xmas-bulb--gold { --bc: #ffd27a; --bd: #a9792a; --bg: rgba(255, 196, 90, 0.55); }
+.xmas-bulb--red { --bc: #ff9a8c; --bd: #a8222c; --bg: rgba(255, 92, 80, 0.45); }
+.xmas-bulb--green { --bc: #a6f0c6; --bd: #1f7a4f; --bg: rgba(90, 220, 150, 0.4); }
+@keyframes xmas-bulb { from { opacity: 0.72; } to { opacity: 1; } }
+@keyframes xmas-glow { from { opacity: 0.3; transform: scale(0.8); } to { opacity: 1; transform: scale(1.12); } }
+
+/* Schnee: eine Leinwand über der Seite, klickt nicht mit */
+.xmas-snow { position: fixed; inset: 0; z-index: 45; width: 100%; height: 100%; pointer-events: none; }
+
+/* Christbaumkugeln im Startbereich */
+.xmas-baubles { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + var(--header-h) + 6px); height: 0; z-index: 2; pointer-events: none; }
+.bauble { position: absolute; top: 0; left: var(--x); width: var(--w, 44px); margin-left: calc(var(--w, 44px) / -2); transform-origin: 50% 0; animation: bauble-swing 6.5s ease-in-out var(--d, 0s) infinite alternate; }
+.bauble::before { content: ""; display: block; width: 1px; height: var(--len, 150px); margin: 0 auto; background: linear-gradient(rgba(230, 201, 131, 0.05), rgba(230, 201, 131, 0.85)); }
+.bauble svg { display: block; width: 100%; height: auto; margin-top: -1px; filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.55)); }
+@keyframes bauble-swing { from { transform: rotate(-2.6deg); } to { transform: rotate(2.6deg); } }
+
+/* Hinweis im Startbereich */
+.xmas-pill {
+  display: inline-flex; align-items: center; gap: 10px; padding: 9px 16px 9px 13px;
+  border: 1px solid rgba(230, 150, 140, 0.45); border-radius: 999px;
+  background: linear-gradient(120deg, rgba(156, 31, 44, 0.42), rgba(90, 16, 26, 0.3));
+  color: rgba(246, 241, 233, 0.9); font-size: 0.8rem; line-height: 1.4; letter-spacing: 0.02em;
+  transition: background-color 0.4s var(--ease), border-color 0.4s var(--ease), transform 0.4s var(--ease);
+  animation: rise 1.2s var(--ease) calc(var(--intro) + 1.2s) backwards;
+}
+.xmas-pill strong { font-weight: 500; color: #f6e7b8; }
+.xmas-pill svg { flex: none; width: 17px; height: 17px; color: #f6e7b8; }
+.xmas-pill:hover, .xmas-pill:focus-visible { border-color: rgba(246, 231, 184, 0.75); transform: translateY(-2px); }
+
+/* Gruß im Footer */
+.xmas-greeting {
+  display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap;
+  max-width: var(--max); margin: 0 auto clamp(26px, 4vw, 44px); padding-inline: var(--gutter);
+  font-family: var(--serif); font-style: italic; font-weight: 300; font-size: clamp(1.25rem, 1rem + 1vw, 1.9rem); line-height: 1.3; text-align: center;
+  color: #e6c983;
+}
+.xmas-greeting svg { flex: none; width: 20px; height: 20px; color: #e6c983; }
+
+
+@media (max-width: 900px) {
+  .bauble:not(.bauble--keep) { display: none; }
+  .bauble--keep { --x: 93% !important; --len: 22px !important; --w: 28px !important; }
+  .xmas-pill { font-size: 0.74rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xmas-bulb, .xmas-bulb::after, .bauble { animation: none; }
+}
