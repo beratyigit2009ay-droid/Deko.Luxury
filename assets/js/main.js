@@ -800,8 +800,9 @@ var WEIHNACHTEN = 'auto';
     $('th', todayRow).appendChild(badge);
   }
 
-  /* ---------- Instagram-Reels: werden automatisch geladen, sobald man zur Galerie scrollt ----------
-     Abgespielt wird im Instagram-Player mit Ton. */
+  /* ---------- Instagram-Reels: erst nach dem Antippen laden (Einwilligung) ----------
+     Vorher wird keine Verbindung zu Instagram aufgebaut. Ein Tipp lädt alle Reels,
+     danach spielt man sie im Instagram-Player mit Ton ab. */
   var reels = $$('[data-reel]');
   if (reels.length) {
     var reelsLoaded = false;
@@ -850,18 +851,6 @@ var WEIHNACHTEN = 'auto';
       doc.body.appendChild(sc);
     };
     reels.forEach(function (li) { $('button', li).addEventListener('click', loadReels); });
-    // Videos direkt sichtbar: laden, sobald der Bereich in die Nähe des Bildschirms kommt
-    var reelsBox = $('.reels');
-    if ('IntersectionObserver' in window && reelsBox) {
-      var reelsIO = new IntersectionObserver(function (entries) {
-        if (!entries[0].isIntersecting) return;
-        reelsIO.disconnect();
-        loadReels();
-      }, { rootMargin: '600px 0px' });
-      reelsIO.observe(reelsBox);
-    } else {
-      loadReels();
-    }
   }
 
   /* ---------- Weihnachten: Lichterkette, Schnee und Kugeln (siehe WEIHNACHTEN ganz oben) ---------- */
