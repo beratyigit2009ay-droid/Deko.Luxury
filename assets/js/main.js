@@ -259,7 +259,7 @@ var WEIHNACHTEN = 'auto';
     if (par.mark) {
       var m = par.mark.getBoundingClientRect();
       var top = m.top - par.markY; // Position ohne eigene Verschiebung
-      par.markY = 56 * (1 - clamp01((vh - top) / m.height));
+      par.markY = 20 * (1 - clamp01((vh - top) / m.height));
       par.mark.style.transform = 'translate3d(0,' + par.markY.toFixed(1) + 'px,0)';
     }
   }
@@ -790,14 +790,44 @@ var WEIHNACHTEN = 'auto';
     });
   });
 
-  /* ---------- Öffnungszeiten: heutigen Tag hervorheben ---------- */
-  var todayRow = $('.hours__table [data-day="' + new Date().getDay() + '"]');
-  if (todayRow) {
-    todayRow.classList.add('is-today');
-    var badge = doc.createElement('span');
-    badge.className = 'hours__today';
-    badge.textContent = 'Heute';
-    $('th', todayRow).appendChild(badge);
+  /* ---------- Leistungen: großes Foto wechselt mit der gewählten Zeile (nur Computer mit Maus) ----------
+     Die Fotos werden erst geladen, wenn sie gebraucht werden. Ohne JavaScript bleibt das erste Foto stehen. */
+  var svcStage = $('[data-svc-stage]');
+  var svcRows = $$('[data-svc-list] .svc');
+  if (svcStage && svcRows.length) {
+    var svcFrame = $('.svc-stage__frame', svcStage);
+    var svcFoto = $('[data-svc-foto]', svcStage);
+    var svcImgs = [$('img', svcFrame)];
+    var svcNow = 0;
+    var svcImg = function (i) {
+      if (!svcImgs[i]) {
+        var im = new Image();
+        im.alt = '';
+        im.decoding = 'async';
+        im.src = svcRows[i].getAttribute('data-bild');
+        svcFrame.appendChild(im);
+        svcImgs[i] = im;
+      }
+      return svcImgs[i];
+    };
+    var svcShow = function (i) {
+      if (i === svcNow) return;
+      svcNow = i;
+      svcRows.forEach(function (r, n) { r.classList.toggle('is-active', n === i); });
+      var im = svcImg(i);
+      var swap = function () {
+        if (svcNow !== i) return; // inzwischen ist eine andere Zeile gewählt
+        svcImgs.forEach(function (x, n) { if (x) x.classList.toggle('is-active', n === i); });
+        svcFoto.textContent = svcRows[i].getAttribute('data-foto');
+      };
+      if (im.complete) window.requestAnimationFrame(swap);
+      else im.addEventListener('load', swap, { once: true });
+    };
+    var svcWide = window.matchMedia('(min-width: 1081px) and (hover: hover)');
+    svcRows.forEach(function (r, i) {
+      r.addEventListener('mouseenter', function () { if (svcWide.matches) svcShow(i); });
+      r.addEventListener('focusin', function () { if (svcWide.matches) svcShow(i); });
+    });
   }
 
   /* ---------- Instagram-Reels: erst nach dem Antippen laden (Einwilligung) ----------
