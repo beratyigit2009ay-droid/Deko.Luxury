@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
 
-# PLATZHALTER: Domain eintragen, sobald sie feststeht
-# Sitemap: https://www.ihre-domain.de/sitemap.xml
+Sitemap: https://dekoluxury.world/sitemap.xml
