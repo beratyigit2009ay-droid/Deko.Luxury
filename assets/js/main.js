@@ -22,7 +22,7 @@ var KONTAKT = {
 };
 
 /* Weihnachts-Deko (Lichterkette, Schnee, Christbaumkugeln, Grüße):
-   'auto' = nur im Dezember, 'an' = immer, 'aus' = nie. */
+   'auto' = 1. bis 30. Dezember (danach Feuerwerk aus feiertage.js), 'an' = immer, 'aus' = nie. */
 var WEIHNACHTEN = 'auto';
 
 (function () {
@@ -884,7 +884,7 @@ var WEIHNACHTEN = 'auto';
   }
 
   /* ---------- Weihnachten: Lichterkette, Schnee und Kugeln (siehe WEIHNACHTEN ganz oben) ---------- */
-  var xmasOn = WEIHNACHTEN === 'an' || (WEIHNACHTEN === 'auto' && new Date().getMonth() === 11);
+  var xmasOn = WEIHNACHTEN === 'an' || (WEIHNACHTEN === 'auto' && new Date().getMonth() === 11 && new Date().getDate() < 31);
   if (xmasOn) {
     root.classList.add('xmas');
     var BULBS = ['warm', 'gold', 'warm', 'red', 'warm', 'gold', 'warm', 'green'];
