@@ -22,8 +22,8 @@ var KONTAKT = {
 };
 
 /* Weihnachts-Deko (Lichterkette, Schnee, Christbaumkugeln, Grüße):
-   'auto' = 1. bis 30. Dezember (danach Feuerwerk aus feiertage.js), 'an' = immer, 'aus' = nie. */
-var WEIHNACHTEN = 'auto';
+   'auto' = 1. bis 30. Dezember, 'an' = immer, 'aus' = nie (seit 31.12.2026, Wunsch des Inhabers). */
+var WEIHNACHTEN = 'aus';
 
 (function () {
   'use strict';
